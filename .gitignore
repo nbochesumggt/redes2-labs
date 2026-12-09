@@ -1,0 +1,21 @@
+# Carpetas que Containerlab genera al desplegar un lab
+clab-*/
+.clab-*
+
+# Capturas de trafico (subelas solo si la guia lo pide)
+capturas/*.pcap
+
+# Terraform / OpenTofu
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log
+
+# Ansible
+labs/s15-ansible-hibrido/ansible/build/
+
+# Claves de WireGuard
+*.key
+wg0.conf

@@ -1,0 +1,4 @@
+# Los scripts y configuraciones deben conservar finales de linea LF
+# (evita errores al clonar desde Windows/WSL)
+* text=auto eol=lf
+*.pcap binary

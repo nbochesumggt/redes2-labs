@@ -1,0 +1,65 @@
+# Sesion 8 - Parcial 1 (practica evaluada)
+#
+#  h1 (V10) -+                                                 +- h3
+#            sw1 =trunk= r1 --- r2 --- r3 --- r4 --- sw2 ------+
+#  h2 (V20) -+                   |                             +- h4
+#                               isp  (lo 203.0.113.1 = "Internet")
+#
+name: s08
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    sw1:
+      kind: linux
+      binds: ["../s02-vlans/switch.sh:/lab/switch.sh"]
+      exec: ["bash /lab/switch.sh"]
+    sw2:
+      kind: linux
+      binds: ["../common/bridge.sh:/lab/bridge.sh"]
+      exec: ["bash /lab/bridge.sh eth1 eth2 eth3"]
+
+    r1:
+      kind: linux
+      image: redes2/frr:1.0
+      binds: ["r1:/etc/frr"]
+      exec:   # subinterfaces ya creadas en Linux; tu configuras el resto en vtysh
+        - ip link add link eth1 name eth1.10 type vlan id 10
+        - ip link add link eth1 name eth1.20 type vlan id 20
+        - ip link set eth1.10 up
+        - ip link set eth1.20 up
+        - ip route del default dev eth0
+    # "ip route del default dev eth0" quita la ruta de la red de gestion para que
+    # la ruta por defecto sea la del ISP (aprendida por OSPF o configurada en r2)
+    r2:  {kind: linux, image: "redes2/frr:1.0", binds: ["r2:/etc/frr"], exec: ["ip route del default dev eth0"]}
+    r3:  {kind: linux, image: "redes2/frr:1.0", binds: ["r3:/etc/frr"], exec: ["ip route del default dev eth0"]}
+    r4:  {kind: linux, image: "redes2/frr:1.0", binds: ["r4:/etc/frr"], exec: ["ip route del default dev eth0"]}
+    isp: {kind: linux, image: "redes2/frr:1.0", binds: ["isp:/etc/frr"]}
+
+    h1:
+      kind: linux
+      exec: ["ip addr add 192.168.10.10/24 dev eth1", "ip route replace default via 192.168.10.1"]
+    h2:
+      kind: linux
+      exec: ["ip addr add 192.168.20.10/24 dev eth1", "ip route replace default via 192.168.20.1"]
+    h3:
+      kind: linux
+      exec: ["ip addr add 192.168.40.10/24 dev eth1", "ip route replace default via 192.168.40.1"]
+    h4:
+      kind: linux
+      exec: ["ip addr add 192.168.40.11/24 dev eth1", "ip route replace default via 192.168.40.1"]
+
+  links:
+    - endpoints: ["sw1:eth1", "h1:eth1"]
+    - endpoints: ["sw1:eth2", "h2:eth1"]
+    - endpoints: ["sw1:eth3", "r1:eth1"]
+    - endpoints: ["r1:eth2", "r2:eth1"]
+    - endpoints: ["r2:eth2", "r3:eth1"]
+    - endpoints: ["r3:eth2", "r4:eth1"]
+    - endpoints: ["r4:eth2", "sw2:eth1"]
+    - endpoints: ["sw2:eth2", "h3:eth1"]
+    - endpoints: ["sw2:eth3", "h4:eth1"]
+    - endpoints: ["r2:eth3", "isp:eth1"]

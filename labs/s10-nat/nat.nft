@@ -1,0 +1,24 @@
+#!/usr/sbin/nft -f
+# NAT en el router de borde r1
+#   eth1 = inside  (192.168.1.0/24)
+#   eth2 = outside (198.51.100.2)
+
+flush ruleset
+
+table ip nat {
+
+    # DNAT (publicar un servidor interno): lo que llegue a 198.51.100.2:80
+    # desde Internet se reenvia a web1 (192.168.1.20:80).
+    # Cisco: ip nat inside source static tcp 192.168.1.20 80 198.51.100.2 80
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+        iifname "eth2" tcp dport 80 dnat to 192.168.1.20:80
+    }
+
+    # PAT / masquerade: todo lo que salga por eth2 lleva la IP publica de r1.
+    # Cisco: ip nat inside source list 1 interface g0/1 overload
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        oifname "eth2" ip saddr 192.168.1.0/24 masquerade
+    }
+}

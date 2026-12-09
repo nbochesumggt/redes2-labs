@@ -1,0 +1,20 @@
+# Copia este archivo como wg0.conf (en esta misma carpeta) y reemplaza los
+# tres valores entre < >. wg0.conf esta en .gitignore: tu clave privada no se sube.
+
+[Interface]
+# Clave privada de r1: cat /etc/wireguard/r1.key
+PrivateKey = <CLAVE_PRIVADA_R1>
+Address = 10.200.0.2/30
+# Table = off: wg-quick NO instala rutas; las rutas las controla FRR
+# (ip route 10.10.0.0/16 wg0 + redistribute static en OSPF)
+Table = off
+
+[Peer]
+# Clave publica del servidor en Azure: terraform output clave_publica_wireguard
+PublicKey = <CLAVE_PUBLICA_AZURE>
+# IP publica de vm-vpn: terraform output -raw ip_publica_vpn
+Endpoint = <IP_PUBLICA_AZURE>:51820
+# Redes que se alcanzan por el tunel: el extremo del tunel y la VNet
+AllowedIPs = 10.200.0.0/30, 10.10.0.0/16
+# Mantiene abierto el NAT del Codespace enviando un paquete cada 25 s
+PersistentKeepalive = 25

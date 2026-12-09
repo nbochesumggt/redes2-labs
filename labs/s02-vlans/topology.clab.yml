@@ -1,0 +1,50 @@
+# Sesion 2 - VLANs y trunk 802.1Q entre dos switches
+#
+#   h1 (V10) --eth1-+         +-eth1-- h3 (V10)
+#                   sw1 ==eth3== sw2        (trunk: VLAN 10 y 20 etiquetadas)
+#   h2 (V20) --eth2-+         +-eth2-- h4 (V20)
+#
+name: s02
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    sw1:
+      kind: linux
+      binds:
+        - switch.sh:/lab/switch.sh
+      exec:
+        - bash /lab/switch.sh
+    sw2:
+      kind: linux
+      binds:
+        - switch.sh:/lab/switch.sh
+      exec:
+        - bash /lab/switch.sh
+
+    h1:
+      kind: linux
+      exec:
+        - ip addr add 192.168.10.11/24 dev eth1
+    h2:
+      kind: linux
+      exec:
+        - ip addr add 192.168.20.12/24 dev eth1
+    h3:
+      kind: linux
+      exec:
+        - ip addr add 192.168.10.13/24 dev eth1
+    h4:
+      kind: linux
+      exec:
+        - ip addr add 192.168.20.14/24 dev eth1
+
+  links:
+    - endpoints: ["sw1:eth1", "h1:eth1"]
+    - endpoints: ["sw1:eth2", "h2:eth1"]
+    - endpoints: ["sw2:eth1", "h3:eth1"]
+    - endpoints: ["sw2:eth2", "h4:eth1"]
+    - endpoints: ["sw1:eth3", "sw2:eth3"]

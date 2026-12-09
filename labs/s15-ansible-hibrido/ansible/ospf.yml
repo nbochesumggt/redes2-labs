@@ -1,0 +1,59 @@
+---
+# Configura OSPF en todos los routers del lab a partir del inventario.
+# Uso:  cd labs/s15-ansible-hibrido/ansible && ansible-playbook ospf.yml
+- name: Configurar OSPF en los routers del laboratorio
+  hosts: routers
+  gather_facts: false
+
+  vars:
+    contenedor: "clab-{{ lab }}-{{ inventory_hostname }}"
+    archivo: "build/{{ inventory_hostname }}-ospf.conf"
+
+  tasks:
+    - name: Crear la carpeta build
+      ansible.builtin.file:
+        path: build
+        state: directory
+        mode: "0755"
+      run_once: true
+
+    - name: Generar la configuracion desde la plantilla
+      ansible.builtin.template:
+        src: templates/ospf.conf.j2
+        dest: "{{ archivo }}"
+        mode: "0644"
+
+    - name: Copiar la configuracion al router
+      ansible.builtin.command:
+        cmd: "docker cp {{ archivo }} {{ contenedor }}:/tmp/ospf.conf"
+      changed_when: true
+
+    - name: Aplicar la configuracion con vtysh
+      ansible.builtin.command:
+        cmd: "docker exec {{ contenedor }} vtysh -f /tmp/ospf.conf"
+      changed_when: true
+
+    - name: Guardar la configuracion (write memory)
+      ansible.builtin.command:
+        cmd: "docker exec {{ contenedor }} vtysh -c 'write memory'"
+      changed_when: true
+
+- name: Verificar las vecindades OSPF
+  hosts: routers
+  gather_facts: false
+
+  tasks:
+    - name: Esperar a que OSPF converja
+      ansible.builtin.pause:
+        seconds: 15
+      run_once: true
+
+    - name: Consultar vecinos
+      ansible.builtin.command:
+        cmd: "docker exec clab-{{ lab }}-{{ inventory_hostname }} vtysh -c 'show ip ospf neighbor'"
+      register: vecinos
+      changed_when: false
+
+    - name: Mostrar vecinos
+      ansible.builtin.debug:
+        var: vecinos.stdout_lines

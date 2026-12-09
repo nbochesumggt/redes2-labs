@@ -1,0 +1,57 @@
+# Sesion 10 - NAT y PAT con nftables
+#
+#   h1   192.168.1.10 -+
+#                      sw -- eth1 r1 eth2 ---- isp ---- inet (203.0.113.10)
+#   web1 192.168.1.20 -+      (borde)  198.51.100.0/30   "un servidor en Internet"
+#
+name: s10
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    sw:
+      kind: linux
+      binds: ["../common/bridge.sh:/lab/bridge.sh"]
+      exec: ["bash /lab/bridge.sh eth1 eth2 eth3"]
+
+    r1:
+      kind: linux
+      image: redes2/frr:1.0
+      binds:
+        - r1:/etc/frr
+        - nat.nft:/lab/nat.nft
+      exec:
+        # Quita la ruta por defecto de la red de gestion (eth0) para que use la del ISP
+        - ip route del default dev eth0
+    isp:
+      kind: linux
+      image: redes2/frr:1.0
+      binds: ["isp:/etc/frr"]
+
+    h1:
+      kind: linux
+      exec: ["ip addr add 192.168.1.10/24 dev eth1", "ip route replace default via 192.168.1.1"]
+    web1:
+      kind: linux
+      exec:
+        - ip addr add 192.168.1.20/24 dev eth1
+        - ip route replace default via 192.168.1.1
+        - "sh -c \"echo 'web1 - servidor INTERNO publicado por NAT' > /www/index.html\""
+        - busybox-extras httpd -p 80 -h /www
+    inet:
+      kind: linux
+      exec:
+        - ip addr add 203.0.113.10/24 dev eth1
+        - ip route replace default via 203.0.113.1
+        - "sh -c \"echo 'inet - servidor en Internet' > /www/index.html\""
+        - busybox-extras httpd -p 80 -h /www
+
+  links:
+    - endpoints: ["sw:eth1", "r1:eth1"]
+    - endpoints: ["sw:eth2", "h1:eth1"]
+    - endpoints: ["sw:eth3", "web1:eth1"]
+    - endpoints: ["r1:eth2", "isp:eth1"]
+    - endpoints: ["isp:eth2", "inet:eth1"]

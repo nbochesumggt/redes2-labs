@@ -1,0 +1,35 @@
+# Inventario: QUE equipos existen y sus datos.
+# La plantilla templates/ospf.conf.j2 convierte estos datos en configuracion.
+all:
+  vars:
+    lab: s15                      # contenedores: clab-<lab>-<router>
+    ansible_connection: local     # Ansible corre en el Codespace y usa "docker exec"
+  children:
+    routers:
+      hosts:
+        r1:
+          router_id: 1.1.1.1
+          pasivas: [eth3]
+          ospf_redes:
+            - {prefijo: 1.1.1.1/32, area: 0}
+            - {prefijo: 10.0.12.0/30, area: 0}
+            - {prefijo: 10.0.13.0/30, area: 0}
+            - {prefijo: 192.168.1.0/24, area: 0}
+          # r1 es el borde hacia Azure: ruta a la VNet por el tunel y la anuncia en OSPF
+          rutas_vpn: [10.10.0.0/16]
+        r2:
+          router_id: 2.2.2.2
+          pasivas: [eth3]
+          ospf_redes:
+            - {prefijo: 2.2.2.2/32, area: 0}
+            - {prefijo: 10.0.12.0/30, area: 0}
+            - {prefijo: 10.0.23.0/30, area: 0}
+            - {prefijo: 192.168.2.0/24, area: 0}
+        r3:
+          router_id: 3.3.3.3
+          pasivas: [eth3]
+          ospf_redes:
+            - {prefijo: 3.3.3.3/32, area: 0}
+            - {prefijo: 10.0.23.0/30, area: 0}
+            - {prefijo: 10.0.13.0/30, area: 0}
+            - {prefijo: 192.168.3.0/24, area: 0}

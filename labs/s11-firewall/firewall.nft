@@ -1,0 +1,32 @@
+#!/usr/sbin/nft -f
+# Politica de seguridad entre zonas en r1
+#   eth1 = USUARIOS   10.1.10.0/24
+#   eth2 = SERVIDORES 10.1.20.0/24  (web 10.1.20.10:80, base de datos :3306)
+#   eth3 = ADMIN      10.1.30.0/24
+#
+# Matriz de flujos permitidos:
+#   USUARIOS -> SERVIDORES : solo TCP 80 hacia 10.1.20.10
+#   ADMIN    -> todo       : permitido
+#   todo lo demas          : denegado (deny implicito = policy drop)
+
+flush ruleset
+
+table inet filtro {
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        # 1. Respuestas de conexiones ya permitidas (filtrado con estado)
+        ct state established,related accept
+        ct state invalid drop
+
+        # 2. ADMIN puede iniciar conexiones hacia cualquier zona
+        iifname "eth3" counter accept comment "admin -> todo"
+
+        # 3. USUARIOS solo llegan al servidor web por HTTP
+        iifname "eth1" oifname "eth2" ip daddr 10.1.20.10 tcp dport 80 counter accept comment "usuarios -> web"
+
+        # 4. Todo lo demas se descarta; el contador muestra cuantos paquetes
+        counter comment "descartados"
+    }
+}

@@ -1,0 +1,47 @@
+# Sesion 5 - OSPF en un area
+#
+#   h1 -- r1 --+
+#              |  segmento compartido 10.0.0.0/24 (sw1)  -> eleccion DR/BDR
+#         r2 --+-- r3
+#          \        \
+#  10.0.24.0/30   10.0.34.0/30
+#            \      /
+#               r4 -- h4
+#
+name: s05
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    sw1:
+      kind: linux
+      binds: [../common/bridge.sh:/lab/bridge.sh]
+      exec: ["bash /lab/bridge.sh eth1 eth2 eth3"]
+
+    r1: {kind: linux, image: "redes2/frr:1.0", binds: ["r1:/etc/frr"]}
+    r2: {kind: linux, image: "redes2/frr:1.0", binds: ["r2:/etc/frr"]}
+    r3: {kind: linux, image: "redes2/frr:1.0", binds: ["r3:/etc/frr"]}
+    r4: {kind: linux, image: "redes2/frr:1.0", binds: ["r4:/etc/frr"]}
+
+    h1:
+      kind: linux
+      exec:
+        - ip addr add 192.168.1.10/24 dev eth1
+        - ip route replace default via 192.168.1.1
+    h4:
+      kind: linux
+      exec:
+        - ip addr add 192.168.4.10/24 dev eth1
+        - ip route replace default via 192.168.4.1
+
+  links:
+    - endpoints: ["sw1:eth1", "r1:eth1"]
+    - endpoints: ["sw1:eth2", "r2:eth1"]
+    - endpoints: ["sw1:eth3", "r3:eth1"]
+    - endpoints: ["r2:eth2", "r4:eth2"]   # 10.0.24.0/30
+    - endpoints: ["r3:eth2", "r4:eth1"]   # 10.0.34.0/30
+    - endpoints: ["r1:eth2", "h1:eth1"]
+    - endpoints: ["r4:eth3", "h4:eth1"]

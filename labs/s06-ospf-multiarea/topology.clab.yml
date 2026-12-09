@@ -1,0 +1,41 @@
+# Sesion 6 - OSPF multiarea (con fallas para diagnosticar)
+#
+#              AREA 0
+#   h1 -- r1 ---------- r2 -- [area 1] -- r4 -- h4
+#           \          /
+#            \        /
+#               r3 -- [area 2] -- r5 -- h5
+#
+name: s06
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    r1: {kind: linux, image: "redes2/frr:1.0", binds: ["r1:/etc/frr"]}
+    r2: {kind: linux, image: "redes2/frr:1.0", binds: ["r2:/etc/frr"]}
+    r3: {kind: linux, image: "redes2/frr:1.0", binds: ["r3:/etc/frr"]}
+    r4: {kind: linux, image: "redes2/frr:1.0", binds: ["r4:/etc/frr"]}
+    r5: {kind: linux, image: "redes2/frr:1.0", binds: ["r5:/etc/frr"]}
+
+    h1:
+      kind: linux
+      exec: ["ip addr add 192.168.1.10/24 dev eth1", "ip route replace default via 192.168.1.1"]
+    h4:
+      kind: linux
+      exec: ["ip addr add 192.168.4.10/24 dev eth1", "ip route replace default via 192.168.4.1"]
+    h5:
+      kind: linux
+      exec: ["ip addr add 192.168.5.10/24 dev eth1", "ip route replace default via 192.168.5.1"]
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]   # 10.0.12.0/30  area 0
+    - endpoints: ["r1:eth2", "r3:eth2"]   # 10.0.13.0/30  area 0
+    - endpoints: ["r2:eth2", "r3:eth1"]   # 10.0.23.0/30  area 0
+    - endpoints: ["r2:eth3", "r4:eth1"]   # 10.1.24.0/30  area 1
+    - endpoints: ["r3:eth3", "r5:eth1"]   # 10.2.35.0/30  area 2
+    - endpoints: ["r1:eth3", "h1:eth1"]   # 192.168.1.0/24 area 0
+    - endpoints: ["r4:eth2", "h4:eth1"]   # 192.168.4.0/24 area 1
+    - endpoints: ["r5:eth2", "h5:eth1"]   # 192.168.5.0/24 area 2

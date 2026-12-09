@@ -1,0 +1,52 @@
+# Sesion 3B - STP en un triangulo de switches
+#
+#            sw1
+#     eth1 /     \ eth2
+#   eth1  /       \  eth2
+#       sw2 ------ sw3
+#          eth2  eth1
+#
+#   h1 en sw1:eth3      h2 en sw3:eth3      (misma red 192.168.50.0/24)
+#
+name: s03b
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    sw1:
+      kind: linux
+      binds:
+        - stp.sh:/lab/stp.sh
+      exec:
+        - bash /lab/stp.sh
+    sw2:
+      kind: linux
+      binds:
+        - stp.sh:/lab/stp.sh
+      exec:
+        - bash /lab/stp.sh
+    sw3:
+      kind: linux
+      binds:
+        - stp.sh:/lab/stp.sh
+      exec:
+        - bash /lab/stp.sh
+
+    h1:
+      kind: linux
+      exec:
+        - ip addr add 192.168.50.1/24 dev eth1
+    h2:
+      kind: linux
+      exec:
+        - ip addr add 192.168.50.2/24 dev eth1
+
+  links:
+    - endpoints: ["sw1:eth1", "sw2:eth1"]
+    - endpoints: ["sw2:eth2", "sw3:eth1"]
+    - endpoints: ["sw3:eth2", "sw1:eth2"]
+    - endpoints: ["sw1:eth3", "h1:eth1"]
+    - endpoints: ["sw3:eth3", "h2:eth1"]

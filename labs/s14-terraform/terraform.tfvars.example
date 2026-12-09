@@ -1,0 +1,14 @@
+# Copia este archivo como terraform.tfvars y llena tus datos.
+# terraform.tfvars esta en .gitignore: NO lo subas al repositorio.
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+prefijo         = "carne-0901221234"
+region          = "eastus2"
+mi_ip           = "190.56.10.20/32"
+ssh_public_key  = "ssh-ed25519 AAAA... tu-usuario@codespace"
+
+# Direccionamiento: cambialo segun el ejercicio de subnetting del paso 2
+# vnet_cidr       = "10.10.0.0/16"
+# subnet_web_cidr = "10.10.1.0/24"
+# subnet_app_cidr = "10.10.2.0/24"
+# ip_privada_vpn  = "10.10.1.10"

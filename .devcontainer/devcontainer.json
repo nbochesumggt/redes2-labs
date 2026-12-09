@@ -1,0 +1,30 @@
+{
+  "name": "Redes de Computadoras II - UMG Jalapa",
+  // Imagen oficial de Containerlab para Codespaces (Docker dentro del contenedor)
+  "image": "ghcr.io/srl-labs/containerlab/devcontainer-dind-slim:0.68.0",
+
+  // 2 nucleos = 60 horas gratis al mes por estudiante (120 core-horas / 2)
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": {},
+    "ghcr.io/devcontainers/features/azure-cli:1": {}
+  },
+
+  // Construye las imagenes del curso e instala Ansible (solo la primera vez)
+  "postCreateCommand": "bash scripts/post-create.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "redhat.ansible",
+        "redhat.vscode-yaml"
+      ]
+    }
+  }
+}

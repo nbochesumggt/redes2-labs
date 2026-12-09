@@ -1,0 +1,40 @@
+# Sesion 11 - Filtrado de trafico entre zonas (equivalente a ACLs)
+#
+#   u1  (USUARIOS 10.1.10.0/24) --eth1-+
+#                                      r1 --eth2-- srv (SERVIDORES 10.1.20.0/24)
+#   adm (ADMIN    10.1.30.0/24) --eth3-+   firewall       web :80  y  "base de datos" :3306
+#
+name: s11
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    r1:
+      kind: linux
+      image: redes2/frr:1.0
+      binds:
+        - r1:/etc/frr
+        - firewall.nft:/lab/firewall.nft
+
+    u1:
+      kind: linux
+      exec: ["ip addr add 10.1.10.10/24 dev eth1", "ip route replace default via 10.1.10.1"]
+    adm:
+      kind: linux
+      exec: ["ip addr add 10.1.30.10/24 dev eth1", "ip route replace default via 10.1.30.1"]
+    srv:
+      kind: linux
+      exec:
+        - ip addr add 10.1.20.10/24 dev eth1
+        - ip route replace default via 10.1.20.1
+        - busybox-extras httpd -p 80 -h /www
+        # Simula una base de datos escuchando en el puerto 3306
+        - sh -c "setsid nc -lk 3306 </dev/null >/dev/null 2>&1 &"
+
+  links:
+    - endpoints: ["r1:eth1", "u1:eth1"]
+    - endpoints: ["r1:eth2", "srv:eth1"]
+    - endpoints: ["r1:eth3", "adm:eth1"]

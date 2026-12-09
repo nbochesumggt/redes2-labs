@@ -1,0 +1,19 @@
+! Generado por Ansible para {{ inventory_hostname }} - no editar a mano
+{% for ruta in rutas_vpn | default([]) %}
+ip route {{ ruta }} wg0
+{% endfor %}
+!
+{% for iface in pasivas | default([]) %}
+interface {{ iface }}
+ ip ospf passive
+!
+{% endfor %}
+router ospf
+ ospf router-id {{ router_id }}
+{% for red in ospf_redes %}
+ network {{ red.prefijo }} area {{ red.area }}
+{% endfor %}
+{% if rutas_vpn is defined %}
+ redistribute static
+{% endif %}
+!

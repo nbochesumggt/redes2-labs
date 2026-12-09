@@ -1,0 +1,29 @@
+# Sesion 7 - BGP basico: dos empresas conectadas a un ISP
+#
+#   h1 -- e1 (AS 65001) --- isp (AS 65000) --- e2 (AS 65002) -- h2
+#                       172.16.1.0/30   172.16.2.0/30
+#
+name: s07
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    isp: {kind: linux, image: "redes2/frr:1.0", binds: ["isp:/etc/frr"]}
+    e1:  {kind: linux, image: "redes2/frr:1.0", binds: ["e1:/etc/frr"]}
+    e2:  {kind: linux, image: "redes2/frr:1.0", binds: ["e2:/etc/frr"]}
+
+    h1:
+      kind: linux
+      exec: ["ip addr add 10.1.0.10/24 dev eth1", "ip route replace default via 10.1.0.1"]
+    h2:
+      kind: linux
+      exec: ["ip addr add 10.2.0.10/24 dev eth1", "ip route replace default via 10.2.0.1"]
+
+  links:
+    - endpoints: ["e1:eth1", "isp:eth1"]
+    - endpoints: ["e2:eth1", "isp:eth2"]
+    - endpoints: ["e1:eth2", "h1:eth1"]
+    - endpoints: ["e2:eth2", "h2:eth1"]

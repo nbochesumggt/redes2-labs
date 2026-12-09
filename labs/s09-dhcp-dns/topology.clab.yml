@@ -1,0 +1,43 @@
+# Sesion 9 - DHCP con relay y DNS
+#
+#   h1 (LAN A 10.0.10.0/24) --eth1-+
+#                                  r1 --eth3-- srv (10.0.99.10: DHCP + DNS)
+#   h2 (LAN B 10.0.20.0/24) --eth2-+   (relay)
+#
+name: s09
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    r1:
+      kind: linux
+      image: redes2/frr:1.0
+      binds:
+        - r1:/etc/frr
+        - relay.conf:/lab/relay.conf
+      # El relay se inicia en la practica (paso 3), no aqui.
+
+    srv:
+      kind: linux
+      binds:
+        - srv-dnsmasq.conf:/lab/dnsmasq.conf
+      exec:
+        - ip addr add 10.0.99.10/24 dev eth1
+        - ip route replace default via 10.0.99.1
+        - dnsmasq --conf-file=/lab/dnsmasq.conf
+
+    # Los hosts arrancan SIN direccion IP: la obtendran por DHCP
+    h1:
+      kind: linux
+      exec: ["ip route del default"]
+    h2:
+      kind: linux
+      exec: ["ip route del default"]
+
+  links:
+    - endpoints: ["r1:eth1", "h1:eth1"]
+    - endpoints: ["r1:eth2", "h2:eth1"]
+    - endpoints: ["r1:eth3", "srv:eth1"]

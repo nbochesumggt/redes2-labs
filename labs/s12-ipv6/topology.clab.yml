@@ -1,0 +1,40 @@
+# Sesion 12 - IPv6, SLAAC y OSPFv3 (doble pila)
+#
+#               r2
+#  2001:db8:12::/64 \  2001:db8:23::/64
+#               /    \
+#   h1 -- r1 ---------- r3 -- h3
+#   2001:db8:1::/64  2001:db8:13::/64  2001:db8:3::/64
+#
+name: s12
+
+topology:
+  defaults:
+    # Docker desactiva IPv6 dentro de los contenedores por defecto
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 0
+      net.ipv6.conf.default.disable_ipv6: 0
+
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    r1: {kind: linux, image: "redes2/frr:1.0", binds: ["r1:/etc/frr"]}
+    r2: {kind: linux, image: "redes2/frr:1.0", binds: ["r2:/etc/frr"]}
+    r3: {kind: linux, image: "redes2/frr:1.0", binds: ["r3:/etc/frr"]}
+
+    # Los hosts solo reciben IPv4 manual; la IPv6 la obtienen por SLAAC
+    h1:
+      kind: linux
+      exec: ["ip addr add 192.168.1.10/24 dev eth1", "ip route replace default via 192.168.1.1"]
+    h3:
+      kind: linux
+      exec: ["ip addr add 192.168.3.10/24 dev eth1", "ip route replace default via 192.168.3.1"]
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r2:eth2", "r3:eth1"]
+    - endpoints: ["r1:eth2", "r3:eth2"]
+    - endpoints: ["r1:eth3", "h1:eth1"]
+    - endpoints: ["r3:eth3", "h3:eth1"]

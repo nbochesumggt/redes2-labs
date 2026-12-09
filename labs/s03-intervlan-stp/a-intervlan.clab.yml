@@ -1,0 +1,48 @@
+# Sesion 3A - Router-on-a-stick
+#
+#   h1 (V10) --eth1-+
+#                   sw1 --eth3 (trunk)-- eth1 r1   (subinterfaces eth1.10 y eth1.20)
+#   h2 (V20) --eth2-+
+#
+name: s03a
+
+topology:
+  kinds:
+    linux:
+      image: redes2/linux:1.0
+
+  nodes:
+    sw1:
+      kind: linux
+      binds:
+        - ../s02-vlans/switch.sh:/lab/switch.sh
+      exec:
+        - bash /lab/switch.sh
+
+    r1:
+      kind: linux
+      image: redes2/frr:1.0
+      binds:
+        - r1:/etc/frr
+      exec:
+        # Subinterfaces 802.1Q (equivale a "interface g0/0.10" + "encapsulation dot1Q 10")
+        - ip link add link eth1 name eth1.10 type vlan id 10
+        - ip link add link eth1 name eth1.20 type vlan id 20
+        - ip link set eth1.10 up
+        - ip link set eth1.20 up
+
+    h1:
+      kind: linux
+      exec:
+        - ip addr add 192.168.10.11/24 dev eth1
+        - ip route replace default via 192.168.10.1
+    h2:
+      kind: linux
+      exec:
+        - ip addr add 192.168.20.12/24 dev eth1
+        - ip route replace default via 192.168.20.1
+
+  links:
+    - endpoints: ["sw1:eth1", "h1:eth1"]
+    - endpoints: ["sw1:eth2", "h2:eth1"]
+    - endpoints: ["sw1:eth3", "r1:eth1"]
