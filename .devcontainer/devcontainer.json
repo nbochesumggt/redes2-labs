@@ -14,7 +14,11 @@
     "ghcr.io/devcontainers/features/terraform:1": {},
     "ghcr.io/devcontainers/features/azure-cli:1": {}
   },
-
+// Puerto del diagrama web de "sudo containerlab graph"
+  "forwardPorts": [50080],
+  "portsAttributes": {
+    "50080": { "label": "Diagrama de la topologia" }
+  },
   // Construye las imagenes del curso e instala Ansible (solo la primera vez)
   "postCreateCommand": "bash scripts/post-create.sh",
 
