@@ -15,7 +15,7 @@ topology:
   nodes:
     sw1:
       kind: linux
-      binds: ["../s02-vlans/switch.sh:/lab/switch.sh"]
+      binds: ["switch.sh:/lab/switch.sh"]
       exec: ["bash /lab/switch.sh"]
     sw2:
       kind: linux

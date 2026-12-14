@@ -15,7 +15,7 @@ topology:
     sw1:
       kind: linux
       binds:
-        - ../s02-vlans/switch.sh:/lab/switch.sh
+        - switch.sh:/lab/switch.sh
       exec:
         - bash /lab/switch.sh
 
