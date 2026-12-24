@@ -19,3 +19,5 @@ labs/s15-ansible-hibrido/ansible/build/
 # Claves de WireGuard
 *.key
 wg0.conf
+*.bak
+*.sav
